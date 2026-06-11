@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GameHub — 小游戏馆</title>
+  <link rel="stylesheet" href="css/global.css"><link rel="stylesheet" href="css/pages.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234da6ff'/><path d='M16 7l3 6 6.5 1-4.7 4.5L22 25l-6-3.6L10 25l1.2-8.5L6.5 12l6.5-1 3-6z' fill='%23fff'/></svg>">
+  <style>
+    .games-showcase { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 22px; margin-bottom: 48px; }
+    .game-panel { background: var(--bg-card); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border:1px solid var(--card-border); border-radius: var(--card-radius); padding: 28px; transition: all var(--transition-smooth); }
+    .game-panel:hover { border-color: var(--card-border-hover); box-shadow: var(--glow-shadow); }
+    .game-panel__header { text-align: center; margin-bottom: 18px; }
+    .game-panel__icon { font-size: 2.2rem; margin-bottom: 6px; }
+    .game-panel__title { font-size: 1.15rem; font-weight: 800; color: var(--text-primary); }
+    .game-panel__desc { font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px; }
+    .game-panel__play { margin-top: 16px; text-align: center; }
+    /* Memory game */
+    .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 340px; margin: 0 auto; }
+    .memory-card { aspect-ratio: 3/4; border-radius: 10px; cursor: pointer; position: relative; transition: transform 0.35s cubic-bezier(0.22,0,0,1); transform-style: preserve-3d; }
+    .memory-card.flipped { transform: rotateY(180deg); }
+    .memory-card__front, .memory-card__back { position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden; border: 1px solid var(--card-border); }
+    .memory-card__back { background: linear-gradient(135deg, var(--primary-accent), #7c5cf0); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+    .memory-card__front { background-size: cover; background-position: center; transform: rotateY(180deg); }
+    .memory-card.matched { opacity: 0.6; pointer-events: none; }
+    .memory-card.matched .memory-card__front { border-color: #4caf50; box-shadow: 0 0 14px rgba(76,175,80,0.3); }
+    /* Speed game */
+    .speed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 340px; margin: 0 auto; }
+    .speed-card { aspect-ratio: 3/4; border-radius: 10px; cursor: pointer; background-size: cover; background-position: center; border: 2px solid var(--card-border); transition: all 0.15s; position: relative; overflow: hidden; }
+    .speed-card:hover { border-color: var(--primary-accent); transform: scale(1.03); }
+    .speed-card__rating { position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.7); color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; }
+    .speed-card.wrong { border-color: #e53935 !important; animation: shake 0.4s; }
+    .speed-card.correct { border-color: #4caf50 !important; box-shadow: 0 0 20px rgba(76,175,80,0.4); }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+    /* Vs game */
+    .vs-cards { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; max-width: 380px; margin: 0 auto; }
+    .vs-card { aspect-ratio: 3/4; border-radius: 10px; cursor: pointer; background-size: cover; background-position: center; border: 2px solid var(--card-border); transition: all 0.2s; }
+    .vs-card:hover { border-color: var(--primary-accent); transform: scale(1.04); }
+    .vs-vs { font-size: 1.2rem; font-weight: 900; color: var(--primary-accent); }
+    /* Quiz */
+    .quiz-question { font-size: 0.95rem; color: var(--text-primary); font-weight: 700; margin-bottom: 14px; text-align: center; }
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; max-width: 300px; margin: 0 auto; }
+    .quiz-option { padding: 12px 16px; border-radius: 14px; border: 1.5px solid var(--card-border); background: transparent; color: var(--text-primary); cursor: pointer; font-size: 0.88rem; font-weight: 600; transition: all var(--transition-fast); text-align: left; }
+    .quiz-option:hover { border-color: var(--primary-accent); background: var(--badge-bg); }
+  </style>
+</head>
+<body>
+
+<nav class="gamenav" id="navbar">
+  <a href="index.html" class="gamenav__logo"><svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="var(--primary-accent)"/><path d="M16 7l3 6 6.5 1-4.7 4.5L22 25l-6-3.6L10 25l1.2-8.5L6.5 12l6.5-1 3-6z" fill="#fff"/></svg>GameHub</a>
+  <ul class="gamenav__links" id="navLinks">
+    <li><a href="index.html">首页</a></li><li><a href="ranking.html">排行榜</a></li><li><a href="games.html" class="active">🎮小游戏</a></li><li><a href="compare.html">📊对比</a></li><li><a href="wiki.html">📰百科</a></li><li><a href="easter.html">🥚彩蛋</a></li><li><a href="#footer-about">关于</a></li>
+    <li><button class="gamenav__reset" id="themeReset">⟳</button></li>
+  </ul>
+  <button class="gamenav__toggle" id="navToggle" aria-label="菜单"><span></span><span></span><span></span></button>
+</nav>
+
+<main class="page-wrapper">
+  <header class="page-header"><h1>🎮 互动游戏馆</h1><p>6款游戏主题小游戏 · 测试你的游戏鉴赏力</p></header>
+
+  <div class="container">
+    <div class="games-showcase" id="gamesShowcase">
+      <!-- 记忆翻牌 -->
+      <div class="game-panel" id="panel_memory">
+        <div class="game-panel__header"><div class="game-panel__icon">🃏</div><div class="game-panel__title">记忆翻牌</div><div class="game-panel__desc">翻开卡片，找到匹配的游戏海报对</div></div>
+        <div class="game-panel__play"><div class="memory-grid"></div><div class="mg-score-bar memory-score" style="margin-top:12px;">已匹配: 0/8</div><div class="memory-result" style="text-align:center;margin-top:8px;"></div></div>
+      </div>
+      <!-- 快速选择 -->
+      <div class="game-panel" id="panel_speed">
+        <div class="game-panel__header"><div class="game-panel__icon">⚡</div><div class="game-panel__title">快速选择</div><div class="game-panel__desc">15秒内选出评分最高的游戏</div></div>
+        <div class="game-panel__play">
+          <button class="btn btn--primary speed-start">开始挑战</button>
+          <div class="speed-timer" style="margin:8px 0;font-size:0.9rem;color:var(--text-secondary);"></div>
+          <div class="speed-grid"></div>
+          <div class="speed-score mg-score-bar" style="margin-top:8px;">得分: 0</div>
+        </div>
+      </div>
+      <!-- 猜评分 -->
+      <div class="game-panel" id="panel_guess">
+        <div class="game-panel__header"><div class="game-panel__icon">🎯</div><div class="game-panel__title">猜评分</div><div class="game-panel__desc">看海报猜评分，测试你的游戏鉴赏力</div></div>
+        <div class="game-panel__play" id="guessArea">
+          <button class="btn btn--primary" id="guessStart">开始挑战 (10轮)</button>
+          <div id="guessPlay" style="display:none"></div>
+          <div id="guessEnd" style="display:none"></div>
+          <div id="guessScoreBar" class="mg-score-bar">得分: 0 / 0 轮</div>
+        </div>
+      </div>
+      <!-- 评分对比 -->
+      <div class="game-panel" id="panel_vs">
+        <div class="game-panel__header"><div class="game-panel__icon">🆚</div><div class="game-panel__title">评分对比</div><div class="game-panel__desc">两张海报，猜猜谁评分更高？</div></div>
+        <div class="game-panel__play">
+          <div class="vs-cards"></div>
+          <div class="vs-feedback" style="text-align:center;margin-top:10px;min-height:24px;font-weight:700;"></div>
+          <div class="vs-score mg-score-bar">得分: 0</div>
+        </div>
+      </div>
+      <!-- 人格测验 -->
+      <div class="game-panel" id="panel_quiz">
+        <div class="game-panel__header"><div class="game-panel__icon">🧠</div><div class="game-panel__title">人格测验</div><div class="game-panel__desc">5道题找到最适合你的那款游戏</div></div>
+        <div class="game-panel__play">
+          <button class="btn btn--primary quiz-start">开始测验</button>
+          <div class="quiz-area" style="margin-top:12px;"></div>
+        </div>
+      </div>
+      <!-- 幸运轮盘 -->
+      <div class="game-panel" id="panel_spin">
+        <div class="game-panel__header"><div class="game-panel__icon">🎰</div><div class="game-panel__title">幸运轮盘</div><div class="game-panel__desc">让命运帮你选择今天玩什么</div></div>
+        <div class="game-panel__play">
+          <button class="btn btn--primary" id="spinBtn">🎰 开始旋转</button>
+          <div id="spinResult" style="display:none;margin-top:12px;">
+            <div class="spin-card" id="spinResultCard" style="cursor:pointer;">
+              <div class="spin-poster" id="spinPoster"></div>
+              <div class="spin-info"><span class="spin-title" id="spinTitle"></span><span class="spin-rating" id="spinRating"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="gamefooter" id="footer-about">
+  <div class="gamefooter__grid">
+    <div class="gamefooter__col"><h4>GameHub</h4><p>为全球玩家甄选最优秀的游戏作品。全站搭载动态主题引擎与小游戏互动体验。</p></div>
+    <div class="gamefooter__col"><h4>导航</h4><ul><li><a href="index.html">首页</a></li><li><a href="ranking.html">排行榜</a></li><li><a href="games.html">小游戏</a></li></ul></div>
+    <div class="gamefooter__col"><h4>更多</h4><ul><li><a href="compare.html">游戏对比</a></li><li><a href="wiki.html">游戏百科</a></li><li><a href="easter.html">彩蛋成就</a></li></ul></div>
+    <div class="gamefooter__col"><h4>关于</h4><ul><li><a href="#">数据来源</a></li><li><a href="#">隐私政策</a></li></ul></div>
+  </div>
+  <div class="gamefooter__bottom"><p>© 2026 GameHub — Vanilla JS · CSS3 · HTML5 | 互动小游戏馆</p></div>
+</footer>
+<button class="back-to-top" id="backToTop">▲</button>
+
+<script src="js/data.js"></script>
+<script src="js/theme-engine.js"></script>
+<script src="js/easter-eggs.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(s,c){return(c||document).querySelector(s);};
+var $$=function(s,c){return(c||document).querySelectorAll(s);};
+
+// ── 记忆翻牌 ──
+function initMemoryGame(panel) {
+  var grid = panel.querySelector('.memory-grid');
+  if (!grid) return;
+  var cards = [], flipped = [], matched = 0, locked = false;
+  var pool = gameDatabase.slice().sort(function(){return Math.random()-0.5}).slice(0,8);
+  var pairs = pool.concat(pool).sort(function(){return Math.random()-0.5});
+
+  grid.innerHTML = pairs.map(function(g, i) {
+    return '<div class="memory-card" data-idx="'+i+'" data-gid="'+g.id+'">'+
+      '<div class="memory-card__back">❓</div>'+
+      '<div class="memory-card__front" style="background-image:url('+g.posterSrc+'),'+g.posterFallback+';background-size:cover;background-position:center;"></div></div>';
+  }).join('');
+
+  grid.querySelectorAll('.memory-card').forEach(function(card) {
+    card.addEventListener('click', function() {
+      if (locked || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+      card.classList.add('flipped');
+      flipped.push(card);
+      if (flipped.length === 2) {
+        locked = true;
+        var a = flipped[0].getAttribute('data-gid');
+        var b = flipped[1].getAttribute('data-gid');
+        if (a === b) {
+          flipped[0].classList.add('matched'); flipped[1].classList.add('matched');
+          matched++; flipped = []; locked = false;
+          panel.querySelector('.memory-score').textContent = '已匹配: '+matched+'/8';
+          if (matched === 8) {
+            panel.querySelector('.memory-result').innerHTML = '🎉 全部匹配! <button class="btn btn--primary" style="margin-top:8px;" onclick="location.reload()">再玩一次</button>';
+            if (window.GameHubEasterEggs) GameHubEasterEggs.unlock('memory_master', '记忆大师');
+          }
+        } else {
+          setTimeout(function() { flipped[0].classList.remove('flipped'); flipped[1].classList.remove('flipped'); flipped = []; locked = false; }, 800);
+        }
+      }
+    });
+  });
+}
+
+// ── 快速选择 ──
+function initSpeedGame(panel) {
+  var btn = panel.querySelector('.speed-start');
+  var grid = panel.querySelector('.speed-grid');
+  var timerEl = panel.querySelector('.speed-timer');
+  var scoreEl = panel.querySelector('.speed-score');
+  if (!btn) return;
+  var score = 0, timeLeft = 15, timer = null, correctId = null, games = [];
+
+  function newRound() {
+    var pool = gameDatabase.slice().sort(function(){return Math.random()-0.5}).slice(0, 4);
+    var best = pool.reduce(function(a,b){return a.rating>b.rating?a:b;});
+    correctId = best.id; games = pool.sort(function(){return Math.random()-0.5});
+    grid.innerHTML = games.map(function(g){
+      return '<div class="speed-card" data-gid="'+g.id+'" style="background-image:url('+g.posterSrc+'),'+g.posterFallback+';background-size:cover;background-position:center;"><div class="speed-card__rating">⭐'+g.rating.toFixed(1)+'</div></div>';
+    }).join('');
+    grid.querySelectorAll('.speed-card').forEach(function(c) {
+      c.addEventListener('click', function() {
+        if (!timer) return;
+        if (c.getAttribute('data-gid') === correctId) { c.classList.add('correct'); score++; scoreEl.textContent = '得分: '+score; setTimeout(newRound, 600); }
+        else { c.classList.add('wrong'); setTimeout(function(){c.classList.remove('wrong');}, 400); }
+      });
+    });
+  }
+
+  btn.addEventListener('click', function() {
+    btn.style.display = 'none'; score = 0; timeLeft = 15; scoreEl.textContent = '得分: 0'; timerEl.textContent = '剩余: '+timeLeft+'s';
+    newRound();
+    timer = setInterval(function() {
+      timeLeft--; timerEl.textContent = '剩余: '+timeLeft+'s';
+      if (timeLeft <= 0) { clearInterval(timer); timer = null; grid.innerHTML = '<p style="text-align:center;color:var(--text-primary);font-size:1.1rem;">⏰ 时间到! 得分: '+score+'</p><button class="btn btn--primary speed-start" style="margin-top:8px;">再来一局</button>'; initSpeedGame(panel); }
+    }, 1000);
+  });
+}
+
+// ── 评分对比 ──
+function initVsGame(panel) {
+  var area = panel.querySelector('.vs-cards');
+  var feedback = panel.querySelector('.vs-feedback');
+  var scoreEl = panel.querySelector('.vs-score');
+  if (!area) return;
+  var score = 0, gameA = null, gameB = null;
+
+  function newRound() {
+    var pool = gameDatabase.slice().sort(function(){return Math.random()-0.5});
+    gameA = pool[0]; gameB = pool[1];
+    area.innerHTML = '<div class="vs-card" data-choice="a" style="background-image:url('+gameA.posterSrc+'),'+gameA.posterFallback+';background-size:cover;background-position:center;"></div>'+
+      '<div class="vs-vs">VS</div>'+
+      '<div class="vs-card" data-choice="b" style="background-image:url('+gameB.posterSrc+'),'+gameB.posterFallback+';background-size:cover;background-position:center;"></div>';
+    feedback.innerHTML = ''; feedback.className = 'vs-feedback';
+    area.querySelectorAll('.vs-card').forEach(function(c) {
+      c.addEventListener('click', function() {
+        var choice = c.getAttribute('data-choice');
+        var correct = (choice==='a' && gameA.rating>=gameB.rating) || (choice==='b' && gameB.rating>=gameA.rating);
+        if (correct) { score++; feedback.innerHTML = '✅ 正确! '+gameA.title+' ⭐'+gameA.rating.toFixed(1)+' vs '+gameB.title+' ⭐'+gameB.rating.toFixed(1); feedback.className = 'vs-feedback mg-correct-fb'; }
+        else { feedback.innerHTML = '❌ 错误! '+gameA.title+' ⭐'+gameA.rating.toFixed(1)+' vs '+gameB.title+' ⭐'+gameB.rating.toFixed(1); feedback.className = 'vs-feedback mg-wrong-fb'; }
+        scoreEl.textContent = '得分: '+score;
+        setTimeout(newRound, 1500);
+      });
+    });
+  }
+  newRound();
+}
+
+// ── 人格测验 ──
+function initQuizGame(panel) {
+  var area = panel.querySelector('.quiz-area');
+  var startBtn = panel.querySelector('.quiz-start');
+  if (!area) return;
+  var questions = [
+    { q:'你喜欢哪种战斗方式？', opts:['爽快的实时动作','策略回合制','潜行暗杀','我不喜欢战斗'] },
+    { q:'你更喜欢什么世界观？', opts:['奇幻魔法世界','科幻太空未来','现代/近未来','历史/古代'] },
+    { q:'你对难度的态度？', opts:['越难越好，挑战极限','中等难度刚好','轻松体验剧情','看情况'] },
+    { q:'你喜欢怎么玩游戏？', opts:['独自沉浸','和朋友联机','竞技对抗','随便玩玩'] },
+    { q:'你最看重游戏的什么？', opts:['剧情和角色','玩法和机制','画面和氛围','自由度和探索'] }
+  ];
+  var answers = [], currentQ = 0;
+
+  function showQuestion() {
+    if (currentQ >= questions.length) { showResult(); return; }
+    var q = questions[currentQ];
+    area.innerHTML = '<div class="quiz-question">'+(currentQ+1)+'/5. '+q.q+'</div>'+
+      '<div class="quiz-options">'+q.opts.map(function(o,i){return '<button class="quiz-option" data-idx="'+i+'">'+o+'</button>';}).join('')+'</div>';
+    area.querySelectorAll('.quiz-option').forEach(function(btn){
+      btn.addEventListener('click',function(){ answers.push(parseInt(this.getAttribute('data-idx'))); currentQ++; showQuestion(); });
+    });
+  }
+
+  function showResult() {
+    // Simple scoring: map answers to a game selection
+    var idx = answers.reduce(function(a,b){return a+b;}, 0) % gameDatabase.length;
+    var game = gameDatabase.slice().sort(function(a,b){return b.rating-a.rating;})[Math.floor(idx * 0.7)];
+    area.innerHTML = '<div style="text-align:center;">'+
+      '<p style="font-size:1.1rem;color:var(--text-primary);font-weight:700;margin-bottom:10px;">🎯 最适合你的游戏是...</p>'+
+      '<div style="width:140px;height:187px;margin:0 auto 12px;border-radius:10px;background-size:cover;background-position:center;background-image:url('+game.posterSrc+'),'+game.posterFallback+';border:2px solid var(--primary-accent);"></div>'+
+      '<p style="font-size:1.2rem;font-weight:800;color:var(--primary-accent);">'+game.title+'</p>'+
+      '<p style="font-size:0.85rem;color:var(--text-secondary);margin:4px 0 12px;">⭐ '+game.rating.toFixed(1)+' · '+game.genre.join(' · ')+'</p>'+
+      '<a href="detail.html?id='+game.id+'" class="btn btn--primary">查看详情</a>'+
+      '<button class="btn btn--outline quiz-start" style="margin-left:8px;">重新测试</button></div>';
+    panel.querySelector('.quiz-start').addEventListener('click',function(){ answers=[]; currentQ=0; showQuestion(); });
+  }
+
+  startBtn.addEventListener('click', function() { startBtn.style.display='none'; showQuestion(); });
+}
+
+// ── 猜评分 (10轮增强版) ──
+function initGuessGame() {
+  var startBtn = document.getElementById('guessStart');
+  var playArea = document.getElementById('guessPlay');
+  var endArea = document.getElementById('guessEnd');
+  var scoreBar = document.getElementById('guessScoreBar');
+  if (!startBtn) return;
+  var score=0,round=0,maxR=10,current=null,played=[];
+
+  function pick(){var p=gameDatabase.filter(function(g){return played.indexOf(g.id)===-1;});if(!p.length){played=[];p=gameDatabase.slice();}var g=p[Math.floor(Math.random()*p.length)];played.push(g.id);return g;}
+  function genOpts(r){var o=[r],a=0;while(o.length<4&&a<50){var f=parseFloat((r+(Math.random()-0.5)*3).toFixed(1));if(f>=7&&f<=10&&o.indexOf(f)===-1)o.push(f);a++;}while(o.length<4){var ff=parseFloat((7+Math.random()*3).toFixed(1));if(o.indexOf(ff)===-1)o.push(ff);}return o.sort(function(){return Math.random()-0.5;});}
+
+  function newRound(){
+    current=pick();
+    playArea.style.display='block';endArea.style.display='none';
+    playArea.innerHTML='<div class="mg-poster" style="background-image:url('+current.posterSrc+'),'+current.posterFallback+';background-size:cover;background-position:center;"></div>'+
+      '<div class="mg-title">'+current.title+'</div><div class="mg-hint">'+current.genre.map(function(g){return '<span class="mg-genre-tag">'+g+'</span>';}).join('')+'</div>'+
+      '<div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px;">开发者: '+current.developer+' · '+current.releaseYear+'</div>'+
+      '<div class="mg-options">'+genOpts(current.rating).map(function(o){return '<button class="mg-option-btn">⭐ '+o.toFixed(1)+'</button>';}).join('')+'</div>'+
+      '<div class="mg-feedback" id="guessFb"></div>';
+    playArea.querySelectorAll('.mg-option-btn').forEach(function(b){b.addEventListener('click',function(){
+      var guess=parseFloat(b.textContent.replace('⭐ ',''));round++;
+      var diff=Math.abs(guess-current.rating);var correct=diff<0.05;
+      var pts=correct?100:(diff<0.5?50:(diff<1?20:0));if(correct)score+=pts;
+      playArea.querySelectorAll('.mg-option-btn').forEach(function(bb){bb.disabled=true;
+        if(Math.abs(parseFloat(bb.textContent.replace('⭐ ',''))-current.rating)<0.05)bb.classList.add('mg-correct');
+        if(bb===b&&!bb.classList.contains('mg-correct'))bb.classList.add('mg-wrong');});
+      var fb=document.getElementById('guessFb');fb.innerHTML=(correct?'🎯 完美!':'👍 接近!')+' +'+pts+'分';
+      fb.className='mg-feedback '+(correct?'mg-correct-fb':(diff<0.5?'mg-close-fb':'mg-wrong-fb'));
+      scoreBar.textContent='得分: '+score+' / '+round+' 轮';
+      if(round>=maxR){setTimeout(endGame,1500);}else{setTimeout(newRound,1500);}
+    });});
+  }
+  function endGame(){
+    playArea.style.display='none';endArea.style.display='block';
+    var pct=Math.round(score/(maxR*100)*100);
+    var rank=pct>=80?'🏆 游戏鉴赏家':(pct>=50?'🎮 资深玩家':'🕹️ 继续加油');
+    endArea.innerHTML='<div class="mg-final-score">'+score+' 分 ('+pct+'%)</div><div class="mg-rank">'+rank+'</div><button class="btn btn--primary" id="guessAgain">再来一局</button>';
+    document.getElementById('guessAgain').addEventListener('click',function(){score=0;round=0;played=[];scoreBar.textContent='得分: 0 / 0 轮';newRound();});
+  }
+  startBtn.addEventListener('click',function(){startBtn.style.display='none';newRound();});
+}
+
+// ── 幸运轮盘 ──
+function initSpinGame() {
+  var btn=document.getElementById('spinBtn');if(!btn)return;
+  var result=document.getElementById('spinResult'),spinning=false;
+  btn.addEventListener('click',function(){
+    if(spinning)return;spinning=true;btn.disabled=true;btn.textContent='🎰 旋转中...';
+    var games=gameDatabase.slice(),final=games[Math.floor(Math.random()*games.length)],flash=0,maxFlash=12;
+    var iv=setInterval(function(){
+      var rg=games[Math.floor(Math.random()*games.length)];
+      document.getElementById('spinPoster').style.backgroundImage='url('+rg.posterSrc+'),'+rg.posterFallback;
+      document.getElementById('spinPoster').style.backgroundSize='cover';document.getElementById('spinPoster').style.backgroundPosition='center';
+      document.getElementById('spinTitle').textContent=rg.title;
+      document.getElementById('spinRating').innerHTML='⭐ '+rg.rating.toFixed(1);
+      flash++;if(flash>=maxFlash){clearInterval(iv);
+        document.getElementById('spinPoster').style.backgroundImage='url('+final.posterSrc+'),'+final.posterFallback;
+        document.getElementById('spinTitle').textContent=final.title;
+        document.getElementById('spinRating').innerHTML='⭐ '+final.rating.toFixed(1);
+        result.style.display='block';
+        document.getElementById('spinResultCard').onclick=function(){GameHubTheme.switchTo(final.id);setTimeout(function(){window.location.href='detail.html?id='+final.id;},120);};
+        btn.textContent='🎰 再转一次';btn.disabled=false;spinning=false;}
+    },80);
+  });
+}
+
+// ── Init all games ──
+function initAll() {
+  initMemoryGame(document.getElementById('panel_memory'));
+  initSpeedGame(document.getElementById('panel_speed'));
+  initGuessGame();
+  initSpinGame();
+  initVsGame(document.getElementById('panel_vs'));
+  initQuizGame(document.getElementById('panel_quiz'));
+}
+
+// ── Menu & BTT ──
+function initMenu(){var t=$('#navToggle'),l=$('#navLinks');if(!t||!l)return;t.addEventListener('click',function(){l.classList.toggle('open');var s=t.querySelectorAll('span');if(l.classList.contains('open')){s[0].style.transform='rotate(45deg) translate(5px,5px)';s[1].style.opacity='0';s[2].style.transform='rotate(-45deg) translate(5px,-5px)';}else{s[0].style.transform='';s[1].style.opacity='';s[2].style.transform='';}});l.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){l.classList.remove('open');var s=t.querySelectorAll('span');s[0].style.transform='';s[1].style.opacity='';s[2].style.transform='';});});}
+function initBTT(){var b=$('#backToTop');if(!b)return;var t=false;window.addEventListener('scroll',function(){if(!t){requestAnimationFrame(function(){b.classList.toggle('visible',window.scrollY>500);t=false;});t=true;}},{passive:true});b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});}
+function initReset(){var r=document.getElementById('themeReset');if(r)r.addEventListener('click',function(){GameHubTheme.reset();});}
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){initAll();initMenu();initBTT();initReset();});else {initAll();initMenu();initBTT();initReset();}
+})();
+</script>
+</body>
+</html>

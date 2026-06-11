@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameHub — 彩蛋成就</title><link rel="stylesheet" href="css/global.css"><link rel="stylesheet" href="css/pages.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234da6ff'/><path d='M16 7l3 6 6.5 1-4.7 4.5L22 25l-6-3.6L10 25l1.2-8.5L6.5 12l6.5-1 3-6z' fill='%23fff'/></svg>">
+<style>
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-bottom: 40px; }
+.ach-card { background: var(--bg-card); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border:1px solid var(--card-border); border-radius: var(--card-radius-sm); padding: 18px 20px; display: flex; align-items: center; gap: 14px; transition: all var(--transition-smooth); }
+.ach-card.unlocked { border-color: rgba(212,160,44,0.25); }
+.ach-card.locked { opacity: 0.55; }
+.ach-icon { font-size: 1.8rem; flex-shrink: 0; }
+.ach-info { flex:1; }
+.ach-name { font-size: 0.90rem; font-weight: 700; color: var(--text-primary); }
+.ach-desc { font-size: 0.76rem; color: var(--text-secondary); margin-top: 2px; }
+.ach-time { font-size: 0.70rem; color: var(--text-muted); margin-top: 2px; }
+.progress-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.04); border-radius: 4px; margin: 14px 0 28px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--primary-accent), #d4a02c); transition: width 0.8s cubic-bezier(0.22,0,0,1); }
+.easter-log { margin-bottom: 40px; }
+.easter-log-item { padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.03); display: flex; align-items: center; gap: 10px; font-size: 0.84rem; color: var(--text-secondary); }
+.easter-log-item .egg-icon { font-size: 1.2rem; }
+</style></head><body>
+<nav class="gamenav" id="navbar">
+  <a href="index.html" class="gamenav__logo"><svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="var(--primary-accent)"/><path d="M16 7l3 6 6.5 1-4.7 4.5L22 25l-6-3.6L10 25l1.2-8.5L6.5 12l6.5-1 3-6z" fill="#fff"/></svg>GameHub</a>
+  <ul class="gamenav__links" id="navLinks">
+    <li><a href="index.html">首页</a></li><li><a href="ranking.html">排行榜</a></li><li><a href="games.html">🎮小游戏</a></li><li><a href="compare.html">📊对比</a></li><li><a href="wiki.html">📰百科</a></li><li><a href="easter.html" class="active">🥚彩蛋</a></li><li><a href="#footer-about">关于</a></li>
+    <li><button class="gamenav__reset" id="themeReset">⟳</button></li>
+  </ul>
+  <button class="gamenav__toggle" id="navToggle" aria-label="菜单"><span></span><span></span><span></span></button>
+</nav>
+<main class="page-wrapper">
+<header class="page-header"><h1>🥚 彩蛋成就馆</h1><p>发现隐藏彩蛋 · 解锁成就 · 收集荣耀</p></header>
+<div class="container">
+<div class="stat-grid" id="statGrid" style="margin-bottom:20px;"></div>
+<div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%;"></div></div>
+<h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;">🏆 成就列表</h2>
+<div class="ach-grid" id="achGrid"></div>
+<h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;">📋 彩蛋发现日志</h2>
+<div class="easter-log" id="easterLog"><p style="color:var(--text-muted);text-align:center;padding:20px;">还没有发现任何彩蛋... 去探索吧！</p></div>
+</div></main>
+<footer class="gamefooter" id="footer-about"><div class="gamefooter__grid">
+<div class="gamefooter__col"><h4>GameHub</h4><p>为全球玩家甄选最优秀的游戏作品。发现隐藏惊喜。</p></div>
+<div class="gamefooter__col"><h4>导航</h4><ul><li><a href="index.html">首页</a></li><li><a href="ranking.html">排行榜</a></li><li><a href="games.html">小游戏</a></li></ul></div>
+<div class="gamefooter__col"><h4>更多</h4><ul><li><a href="compare.html">游戏对比</a></li><li><a href="wiki.html">游戏百科</a></li><li><a href="easter.html">彩蛋成就</a></li></ul></div>
+<div class="gamefooter__col"><h4>提示</h4><ul><li><span style="color:var(--text-muted);font-size:0.8rem;">试试 Konami Code ↑↑↓↓←→←→BA</span></li><li><span style="color:var(--text-muted);font-size:0.8rem;">快速点击 Logo 5次</span></li></ul></div>
+</div><div class="gamefooter__bottom"><p>© 2026 GameHub — 彩蛋成就系统</p></div></footer>
+<button class="back-to-top" id="backToTop">▲</button>
+<script src="js/data.js"></script><script src="js/theme-engine.js"></script><script src="js/easter-eggs.js"></script>
+<script>
+(function(){
+'use strict';var $=function(s,c){return(c||document).querySelector(s);};var $$=function(s,c){return(c||document).querySelectorAll(s);};
+var allAchievements=[
+  {id:'konami',name:'Konami 秘技',desc:'输入经典的 ↑↑↓↓←→←→BA',icon:'🎹'},
+  {id:'combo5',name:'连击达人',desc:'2秒内连续点击同一元素5次',icon:'👆'},
+  {id:'combo10',name:'疯狂连击',desc:'2秒内连续点击同一元素10次',icon:'🔥'},
+  {id:'halloween',name:'万圣节惊魂',desc:'在万圣节期间访问网站',icon:'🎃'},
+  {id:'christmas',name:'圣诞快乐',desc:'在圣诞节期间访问网站',icon:'🎄'},
+  {id:'newyear',name:'新年快乐',desc:'在元旦期间访问网站',icon:'🎆'},
+  {id:'hidden_star',name:'隐藏的星星',desc:'在页脚找到隐藏的星星',icon:'⭐'},
+  {id:'logo_lover',name:'Logo 狂热者',desc:'连续点击 GameHub Logo 5次',icon:'💜'},
+  {id:'memory_master',name:'记忆大师',desc:'在小游戏馆完成全部记忆翻牌配对',icon:'🃏'},
+  {id:'theme_collector',name:'主题收藏家',desc:'切换过10个不同游戏的主题',icon:'🎨'}
+];
+
+var store = (window.GameHubEasterEggs && window.GameHubEasterEggs.getAchievements) ? window.GameHubEasterEggs.getAchievements() : {};
+var unlocked = Object.keys(store);
+var pct = Math.round(unlocked.length / allAchievements.length * 100);
+$('#progressFill').style.width = pct+'%';
+$('#statGrid').innerHTML='<div class="stat-card"><div class="stat-card__num">'+unlocked.length+'/'+allAchievements.length+'</div><div class="stat-card__label">成就解锁</div></div><div class="stat-card"><div class="stat-card__num">'+pct+'%</div><div class="stat-card__label">完成度</div></div>';
+
+$('#achGrid').innerHTML=allAchievements.map(function(a){
+  var u=store[a.id];
+  return '<div class="ach-card'+(u?' unlocked':' locked')+'"><div class="ach-icon">'+(u?a.icon:'🔒')+'</div><div class="ach-info"><div class="ach-name">'+a.name+'</div><div class="ach-desc">'+a.desc+'</div>'+(u?'<div class="ach-time">'+new Date(u.time).toLocaleDateString('zh-CN')+'</div>':'')+'</div></div>';
+}).join('');
+
+if(unlocked.length){
+  $('#easterLog').innerHTML=unlocked.map(function(id){
+    var u=store[id],a=allAchievements.find(function(x){return x.id===id;})||{};
+    return '<div class="easter-log-item"><span class="egg-icon">'+(a.icon||'🥚')+'</span> '+a.name+' <span style="font-size:0.7rem;color:var(--text-muted);margin-left:auto;">'+new Date(u.time).toLocaleString('zh-CN')+'</span></div>';
+  }).join('');
+}
+
+function initMenu(){var t=$('#navToggle'),l=$('#navLinks');if(!t||!l)return;t.addEventListener('click',function(){l.classList.toggle('open');var s=t.querySelectorAll('span');if(l.classList.contains('open')){s[0].style.transform='rotate(45deg) translate(5px,5px)';s[1].style.opacity='0';s[2].style.transform='rotate(-45deg) translate(5px,-5px)';}else{s[0].style.transform='';s[1].style.opacity='';s[2].style.transform='';}});l.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){l.classList.remove('open');var s=t.querySelectorAll('span');s[0].style.transform='';s[1].style.opacity='';s[2].style.transform='';});});}
+function initBTT(){var b=$('#backToTop');if(!b)return;var t=false;window.addEventListener('scroll',function(){if(!t){requestAnimationFrame(function(){b.classList.toggle('visible',window.scrollY>500);t=false;});t=true;}},{passive:true});b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});}
+function initReset(){var r=document.getElementById('themeReset');if(r)r.addEventListener('click',function(){GameHubTheme.reset();});}
+// Track theme switches
+var themeCount=parseInt(localStorage.getItem('gamehub_theme_switches')||'0');
+if(!store['theme_collector']&&themeCount>=10&&window.GameHubEasterEggs){window.GameHubEasterEggs.unlock('theme_collector','主题收藏家');}
+initMenu();initBTT();initReset();
+})();</script></body></html>

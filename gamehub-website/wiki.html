@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameHub — 游戏百科</title><link rel="stylesheet" href="css/global.css"><link rel="stylesheet" href="css/pages.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234da6ff'/><path d='M16 7l3 6 6.5 1-4.7 4.5L22 25l-6-3.6L10 25l1.2-8.5L6.5 12l6.5-1 3-6z' fill='%23fff'/></svg>">
+<style>
+.wiki-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; margin-bottom: 48px; }
+.wiki-card { background: var(--bg-card); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: var(--card-radius); overflow: hidden; cursor: pointer; transition: all var(--transition-smooth); }
+.wiki-card:hover { transform: translateY(-4px); border-color: var(--card-border-hover); box-shadow: var(--glow-shadow); }
+.wiki-card__img { width: 100%; height: 160px; background-size: cover; background-position: center; border-bottom: 1px solid var(--card-border); }
+.wiki-card__body { padding: 18px 20px; }
+.wiki-card__tag { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 0.70rem; font-weight: 600; background: var(--badge-bg); color: var(--primary-accent); margin-bottom: 8px; }
+.wiki-card__title { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+.wiki-card__excerpt { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.term-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; margin-bottom: 48px; }
+.term-card { background: var(--bg-card); border: 1px solid var(--card-border); border-radius: var(--card-radius-sm); padding: 16px 18px; transition: all var(--transition-smooth); }
+.term-card:hover { border-color: var(--card-border-hover); }
+.term-card__word { font-size: 0.92rem; font-weight: 700; color: var(--primary-accent); margin-bottom: 4px; }
+.term-card__def { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px; }
+.filter-row .filter-pill { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--card-border); background: transparent; color: var(--text-secondary); font-size: 0.80rem; font-weight: 600; cursor: pointer; transition: all var(--transition-fast); }
+.filter-row .filter-pill:hover,.filter-row .filter-pill.active { border-color: var(--primary-accent); color: var(--primary-accent); background: var(--badge-bg); }
+.article-modal { position: fixed; inset: 0; z-index: 9999; background: rgba(5,8,16,0.92); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.article-modal__content { background: var(--bg-card); border: 1px solid var(--card-border); border-radius: var(--card-radius); padding: 32px; max-width: 700px; max-height: 80vh; overflow-y: auto; width: 100%; }
+.article-modal__close { float: right; background: none; border: none; color: var(--text-secondary); font-size: 1.4rem; cursor: pointer; }
+</style></head><body>
+<nav class="gamenav" id="navbar">
+  <a href="index.html" class="gamenav__logo"><svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="var(--primary-accent)"/><path d="M16 7l3 6 6.5 1-4.7 4.5L22 25l-6-3.6L10 25l1.2-8.5L6.5 12l6.5-1 3-6z" fill="#fff"/></svg>GameHub</a>
+  <ul class="gamenav__links" id="navLinks">
+    <li><a href="index.html">首页</a></li><li><a href="ranking.html">排行榜</a></li><li><a href="games.html">🎮小游戏</a></li><li><a href="compare.html">📊对比</a></li><li><a href="wiki.html" class="active">📰百科</a></li><li><a href="easter.html">🥚彩蛋</a></li><li><a href="#footer-about">关于</a></li>
+    <li><button class="gamenav__reset" id="themeReset">⟳</button></li>
+  </ul>
+  <button class="gamenav__toggle" id="navToggle" aria-label="菜单"><span></span><span></span><span></span></button>
+</nav>
+<main class="page-wrapper">
+<header class="page-header"><h1>📰 游戏百科</h1><p>开发者故事 · 游戏幕后 · 术语词典</p></header>
+<div class="container">
+<h2 class="section-heading">📖 精选文章</h2>
+<div class="filter-row" id="wikiFilter"></div>
+<div class="wiki-grid" id="wikiGrid"></div>
+<h2 class="section-heading">📚 游戏术语词典</h2>
+<div class="term-grid" id="termGrid"></div>
+</div>
+<div id="articleModal" style="display:none;"></div>
+</main>
+<footer class="gamefooter" id="footer-about"><div class="gamefooter__grid">
+<div class="gamefooter__col"><h4>GameHub</h4><p>为全球玩家甄选最优秀的游戏作品。深入的游戏文化与知识。</p></div>
+<div class="gamefooter__col"><h4>导航</h4><ul><li><a href="index.html">首页</a></li><li><a href="ranking.html">排行榜</a></li><li><a href="games.html">小游戏</a></li></ul></div>
+<div class="gamefooter__col"><h4>更多</h4><ul><li><a href="compare.html">游戏对比</a></li><li><a href="wiki.html">游戏百科</a></li><li><a href="easter.html">彩蛋成就</a></li></ul></div>
+<div class="gamefooter__col"><h4>关于</h4><ul><li><a href="#">数据来源</a></li><li><a href="#">隐私政策</a></li></ul></div>
+</div><div class="gamefooter__bottom"><p>© 2026 GameHub — 游戏文化与百科</p></div></footer>
+<button class="back-to-top" id="backToTop">▲</button>
+<script src="js/data.js"></script><script src="js/theme-engine.js"></script><script src="js/easter-eggs.js"></script>
+<script>
+(function(){
+'use strict';var $=function(s,c){return(c||document).querySelector(s);};var $$=function(s,c){return(c||document).querySelectorAll(s);};
+
+var articles=[
+  {tag:'开发者',title:'FromSoftware的魂之起源',img:'elden_ring',excerpt:'从《恶魔之魂》到《艾尔登法环》——宫崎英高如何在15年间重新定义了动作RPG类型。探索魂系游戏的设计哲学、隐性叙事和「困难但公平」的核心理念。',body:'<p>2009年，《恶魔之魂》在PS3上悄然发布。当时的索尼并不看好这款游戏——它太难了、太晦涩了、太不友好。但正是这些「缺陷」定义了FromSoftware此后15年的设计哲学。</p><p>宫崎英高29岁才转行进入游戏行业，此前是一名普通的上班族。他在《恶魔之魂》中注入了自己独特的理念：游戏不应该只是消耗品，而应该是一次有价值的挑战。死亡不是惩罚，而是学习的工具。</p><p>从《黑暗之魂》三部曲到《血源诅咒》的哥特噩梦，从《只狼》的刀剑对决到《艾尔登法环》的开放世界史诗——FromSoftware建立起了一种独特的游戏语言：环境叙事、互联地图、精确的战斗时机、以及那种战胜不可能之后的极致满足感。</p><p>2024年，《艾尔登法环》销量突破2500万份。曾经被视为「小众硬核」的魂系游戏，如今站在了游戏行业的最前沿。</p>'},
+  {tag:'开发者',title:'小岛秀夫：游戏作者的电影梦',img:'death_stranding',excerpt:'从《合金装备》到《死亡搁浅》——一位始终在突破游戏与电影边界的作者。探索小岛秀夫如何将作者电影理念注入互动娱乐。',body:'<p>小岛秀夫可能是游戏行业唯一一个被全世界玩家直呼其名的游戏设计师。他不是一个「制作人」——他是一个「作者」。</p><p>从1987年的《合金装备》开始，小岛就在探索游戏如何讲好一个故事。他不满足于过场动画+关卡的简单结构，而是将叙事编织进每一个游戏机制中。《合金装备》中的Psycho Mantis读心术、《合金装备3》中的The Boss之花、《合金装备V》中未完成的第三章——每一个都是关于游戏媒介可能性的宣言。</p><p>2015年离开Konami后，小岛建立了自己的工作室。2019年的《死亡搁浅》开创了全新的「链结」游戏类型——在一个被隔离和孤独定义的时代，这款关于连接的游戏触动了数百万玩家。</p>'},
+  {tag:'幕后',title:'《巫师3》如何改变了CD Projekt的命运',img:'the_witcher_3',excerpt:'一个波兰本地化公司如何凭借一款RPG成为全球最受尊敬的开发商之一。从濒临破产到创造史上评分最高的游戏。',body:'<p>1994年，Marcin Iwiński和Michał Kiciński在华沙创立了CD Projekt。最初，他们只是一个游戏本地化公司——将西方游戏翻译成波兰语，然后进口销售。</p><p>2002年，他们决定自己开发游戏。《巫师》改编自波兰作家Andrzej Sapkowski的奇幻小说系列，是波兰的国民IP。2007年，《巫师1》发布——虽然技术粗糙，但叙事深度令人惊叹。</p><p>2011年的《巫师2》展现了他们的野心。而2015年的《巫师3：狂猎》则改变了一切——800人团队、3年开发、宏大的开放世界、深刻的人物塑造和道德灰色的抉择。《巫师3》获得了超过250项年度游戏大奖，成为RPG领域难以逾越的丰碑。</p>'},
+  {tag:'幕后',title:'《博德之门3》与D&D的CRPG复兴',img:'baldurs_gate_3',excerpt:'Larian Studios如何用6年时间复活了CRPG类型。基于龙与地下城第五版规则的史诗RPG——以及它背后的开发故事。',body:'<p>2023年，《博德之门3》不仅获得了TGA年度游戏大奖，更重要的是——它让CRPG这个沉寂多年的类型重新成为游戏世界的中心。</p><p>Larian Studios的CEO Swen Vincke是一个狂热的D&D玩家。在《神界：原罪2》成功后，他联系了Wizards of the Coast，表达了对《博德之门》IP的兴趣。经过多次沟通，Larian获得了授权。</p><p>6年开发、400人团队、170小时的过场动画、174小时的音乐——这些数字背后是Larian对玩家自由的极致追求。」你几乎可以做任何想象得到的事情」——这不是营销口号，而是游戏设计的核心理念。无论是一个木桶、一根蜡烛、还是与一只松鼠的灵魂对话，游戏都会回应你的选择。</p>'},
+  {tag:'文化',title:'Roguelike的起源与进化',img:'hades',excerpt:'从1980年的Rogue到今天的《黑帝斯》和《死亡细胞》——一个关于随机、永久死亡和无限重玩性的故事。',body:'<p>1980年，一款名为《Rogue》的ASCII字符游戏在大学计算机实验室中流传。它的核心设计——随机生成的地下城、永久死亡、回合制移动——是如此独特，以至于后来整个游戏类型都以它命名。</p><p>40多年后，Roguelike已经成为独立游戏最重要的类型之一。从《以撒的结合》到《杀戮尖塔》，从《死亡细胞》到《黑帝斯》——开发者们不断解构和重组这个公式。每一次死亡都推进故事，每一次重来都有新的发现。</p><p>2020年的《黑帝斯》将Roguelike推向了一个新高度：全语音的角色、随着死亡推进的叙事、丝滑的战斗手感。它证明了Roguelike不仅可以是「硬核」的，也可以是温暖而人性化的。</p>'},
+  {tag:'文化',title:'为什么我们热爱开放世界？',img:'red_dead_redemption_2',excerpt:'从《塞尔达传说》到《艾尔登法环》——开放世界设计的演变，以及它为何如此令人着迷。',body:'<p>开放世界不是一种游戏类型，而是一种承诺——承诺你可以去任何地方，做任何事情。</p><p>1986年的初代《塞尔达传说》已经展现了开放世界的核心魅力：自由的探索感。但真正的革命发生在2001年——《侠盗猎车手III》的3D开放世界让玩家在自由城中为所欲为。</p><p>如今，开放世界已经演化为多种形态：《旷野之息》的物理化学引擎、《艾尔登法环》的有机探索、《荒野大镖客2》的细节密度。最好的开放世界让玩家感觉自己不是在「玩地图」，而是生活在一个真实的地方。</p>'},
+  {tag:'技术',title:'虚幻引擎5如何改变游戏视觉',img:'cyberpunk_2077',excerpt:'Nanite虚拟几何与Lumen动态光照——次世代游戏画面背后的革命性技术。',body:'<p>2020年，Epic Games发布了虚幻引擎5的首个演示，展示了两个核心技术：Nanite和Lumen。游戏开发的世界被震撼了。</p><p>Nanite允许开发者直接导入电影级别的超高精度模型，引擎自动处理LOD（细节层次）。这意味着游戏中的每一块石头、每一片瓦片都可以拥有数百万个多边形，而不影响性能。</p><p>Lumen则提供了完全动态的全局光照——光线实时反弹、色彩溢出、软阴影。不需要预烘焙光照贴图，不需要等待数小时的构建。光线就是光线，它自然地流动。</p><p>《黑神话：悟空》、《地狱之刃2》和《铁拳8》等游戏已经展示了这些技术的威力。虚幻引擎5不仅仅是一次升级——它重新定义了游戏画面的可能性。</p>'}
+];
+
+var terms=[
+  {word:'魂系 (Souls-like)',def:'以FromSoftware的《黑暗之魂》系列为代表的动作RPG子类型。核心特征包括：高难度、精确的战斗时机、死亡掉魂机制、篝火存档点、碎片化环境叙事和互联地图设计。代表作：《艾尔登法环》《血源诅咒》《仁王》。'},
+  {word:'Roguelike / Roguelite',def:'源于1980年《Rogue》的游戏设计范式。Roguelike强调永久死亡、回合制、程序生成地图。Roguelite通常保留随机性和死亡循环，但加入跨局成长元素。代表作：《以撒的结合》《黑帝斯》《杀戮尖塔》。'},
+  {word:'Metroidvania (银河城)',def:'源自《银河战士》(Metroid)和《恶魔城》(Castlevania)的2D动作冒险子类型。核心特征：互联地图、能力驱动的区域解锁、探索回溯。代表作：《空洞骑士》《奥里》《血污》。'},
+  {word:'CRPG',def:'Computer RPG的缩写，指承袭桌面角色扮演游戏传统的电脑RPG。强调玩家选择、多线叙事、骰子驱动的战斗系统。代表作：《博德之门3》《神界：原罪2》《异域镇魂曲》。'},
+  {word:'JRPG',def:'日式角色扮演游戏。强调线性叙事、预设主角、回合制或动作制战斗系统。以角色成长和情感故事为核心驱动。代表作：《最终幻想》系列、《女神异闻录5》《勇者斗恶龙》。'},
+  {word:'开放世界 (Open World)',def:'玩家可以在无缝大地图中自由探索的游戏设计。强调非线性的任务完成顺序和涌现式玩法。代表作：《塞尔达传说：旷野之息》《GTA V》《上古卷轴5》。'},
+  {word:'Battle Royale (大逃杀)',def:'多人PvP游戏模式：大量玩家(通常100人)降落在逐渐缩小的地图中，最后存活者获胜。源于《H1Z1》和《绝地求生》，在《堡垒之夜》和《Apex英雄》中达到巅峰。'},
+  {word:'帧数 (FPS/Framerate)',def:'每秒显示的静态画面数量。60fps是次世代标准，120fps+提供极致流畅。竞技游戏（CS2、Valorant）追求240fps+。低帧数导致画面卡顿和输入延迟。'},
+  {word:'光线追踪 (Ray Tracing)',def:'模拟真实光线传播的渲染技术。计算光线从光源到物体的反射、折射和阴影路径，产生照片级真实画面。NVIDIA RTX系列显卡提供硬件加速。'},
+  {word:'MOD (模组)',def:'玩家或社区对游戏内容的修改或扩展。可以从简单的皮肤替换到完全转换游戏玩法的DLC级内容。《上古卷轴5》和《我的世界》拥有最庞大的MOD社区。'}
+];
+
+function renderWiki(filter){
+  var filtered=filter&&filter!=='全部'?articles.filter(function(a){return a.tag===filter;}):articles;
+  $('#wikiGrid').innerHTML=filtered.map(function(a,i){
+    var imgStyle='background:linear-gradient(135deg,'+(['#4da6ff','#7c5cf0','#d4a02c','#ff4500','#2e8b57','#9370db','#ff6347'][i%7])+',#050810);';
+    if(a.img && typeof gameDatabase!=='undefined'){
+      var refGame=gameDatabase.find(function(g){return g.id===a.img;});
+      if(refGame) imgStyle='background-image:url('+refGame.posterSrc+'),'+refGame.posterFallback+';background-size:cover;background-position:center 20%;';
+    }
+    return '<article class="wiki-card" data-idx="'+i+'"><div class="wiki-card__img" style="'+imgStyle+'"></div><div class="wiki-card__body"><span class="wiki-card__tag">'+a.tag+'</span><div class="wiki-card__title">'+a.title+'</div><div class="wiki-card__excerpt">'+a.excerpt+'</div></div></article>';
+  }).join('');
+  // Filter pills
+  var tags=['全部'].concat(Array.from(new Set(articles.map(function(a){return a.tag;}))));
+  $('#wikiFilter').innerHTML=tags.map(function(t){return '<button class="filter-pill'+(t===(filter||'全部')?' active':'')+'" data-tag="'+t+'">'+t+'</button>';}).join('');
+  $('#wikiFilter').querySelectorAll('.filter-pill').forEach(function(b){b.addEventListener('click',function(){renderWiki(this.getAttribute('data-tag'));});});
+  // Click to open article
+  $$('.wiki-card').forEach(function(c,i){c.addEventListener('click',function(){openArticle(filtered[Array.from(c.parentNode.children).indexOf(c)]);});});
+}
+function openArticle(a){
+  var modal=document.createElement('div');modal.className='article-modal';
+  modal.innerHTML='<div class="article-modal__content"><button class="article-modal__close">✕</button><span class="wiki-card__tag">'+a.tag+'</span><h2 style="font-size:1.3rem;font-weight:800;margin:10px 0 16px;color:var(--text-primary);">'+a.title+'</h2>'+a.body+'</div>';
+  document.body.appendChild(modal);
+  modal.querySelector('.article-modal__close').addEventListener('click',function(){modal.remove();});
+  modal.addEventListener('click',function(e){if(e.target===modal)modal.remove();});
+}
+$('#termGrid').innerHTML=terms.map(function(t){return '<div class="term-card"><div class="term-card__word">'+t.word+'</div><div class="term-card__def">'+t.def+'</div></div>';}).join('');
+
+renderWiki('全部');
+function initMenu(){var t=$('#navToggle'),l=$('#navLinks');if(!t||!l)return;t.addEventListener('click',function(){l.classList.toggle('open');var s=t.querySelectorAll('span');if(l.classList.contains('open')){s[0].style.transform='rotate(45deg) translate(5px,5px)';s[1].style.opacity='0';s[2].style.transform='rotate(-45deg) translate(5px,-5px)';}else{s[0].style.transform='';s[1].style.opacity='';s[2].style.transform='';}});l.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){l.classList.remove('open');var s=t.querySelectorAll('span');s[0].style.transform='';s[1].style.opacity='';s[2].style.transform='';});});}
+function initBTT(){var b=$('#backToTop');if(!b)return;var t=false;window.addEventListener('scroll',function(){if(!t){requestAnimationFrame(function(){b.classList.toggle('visible',window.scrollY>500);t=false;});t=true;}},{passive:true});b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});}
+function initReset(){var r=document.getElementById('themeReset');if(r)r.addEventListener('click',function(){GameHubTheme.reset();});}
+initMenu();initBTT();initReset();
+})();</script></body></html>

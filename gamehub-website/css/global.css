@@ -1,0 +1,444 @@
+/* ============================================================
+   GameHub — Global Stylesheet v3.0 (Trae-Level Design)
+   深色 · 玻璃拟态 · 动态主题 · 微米级细节
+   ============================================================ */
+
+:root {
+  --bg-deep: #050810;
+  --bg-card: rgba(15, 18, 38, 0.72);
+  --bg-card-hover: rgba(20, 24, 50, 0.88);
+  --primary-accent: #4da6ff;
+  --primary-accent-rgb: 77, 166, 255;
+  --glow-shadow: 0 0 32px rgba(77, 166, 255, 0.18);
+  --card-border: rgba(255, 255, 255, 0.06);
+  --card-border-hover: rgba(77, 166, 255, 0.25);
+  --nav-bg: rgba(8, 11, 26, 0.78);
+  --nav-blur: 24px;
+  --text-primary: #eef2f9;
+  --text-secondary: #8893b0;
+  --text-muted: #525e7a;
+  --button-gradient: linear-gradient(135deg, #4da6ff, #7c5cf0);
+  --accent-gradient: linear-gradient(135deg, #4da6ff, #7c5cf0);
+  --badge-bg: rgba(77, 166, 255, 0.12);
+  --card-radius: 18px;
+  --card-radius-sm: 12px;
+  --transition-fast: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 0.45s cubic-bezier(0.22, 0, 0, 1); /* ease-out-quint — no bounce */
+  --nav-height: 64px;
+  --content-max-width: 1340px;
+  --section-gap: 64px;
+  --bg-image: none;
+  --bg-overlay: rgba(5, 8, 16, 0.94);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  line-height: 1.65;
+  overflow-x: hidden;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* 全站双层背景 */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -2;
+  background-image: var(--bg-image);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  transition: background-image 0.7s ease-in-out;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--bg-overlay);
+  transition: background 0.7s ease-in-out;
+}
+body[data-theme-game="default"]::after {
+  background:
+    var(--bg-overlay),
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(77,166,255,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 80% 80%, rgba(124,92,240,0.05) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 50% at 15% 40%, rgba(77,166,255,0.04) 0%, transparent 50%);
+}
+/* 背景图片加载时的史诗氛围光 */
+body[data-theme-game]:not([data-theme-game="default"])::before {
+  filter: saturate(1.3) contrast(1.05) brightness(0.4);
+  animation: bgBreath 8s ease-in-out infinite;
+}
+@keyframes bgBreath {
+  0%, 100% { filter: saturate(1.2) contrast(1.05) brightness(0.38); }
+  50%      { filter: saturate(1.5) contrast(1.10) brightness(0.45); }
+}
+/* 背景扫描线纹理 */
+body::after {
+  background-image: var(--bg-overlay);
+}
+body[data-theme-game]:not([data-theme-game="default"])::after {
+  background:
+    var(--bg-overlay),
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.08);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.14); }
+
+a { color: var(--primary-accent); text-decoration: none; transition: color var(--transition-fast); }
+a:hover { filter: brightness(1.25); }
+img { max-width: 100%; display: block; }
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700; line-height: 1.2; letter-spacing: -0.3px;
+  color: var(--text-primary);
+}
+h1, h2, h3 { text-wrap: balance; }
+h1 { font-size: clamp(1.8rem, 4.2vw, 3rem); }
+h2 { font-size: clamp(1.4rem, 3vw, 2rem); }
+h3 { font-size: clamp(1.1rem, 2.2vw, 1.4rem); }
+
+.container {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* ── 导航栏：悬浮胶囊 · 玻璃拟态 ── */
+.gamenav {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 9990;
+  width: calc(100% - 36px);
+  max-width: calc(var(--content-max-width) - 56px);
+  height: var(--nav-height);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 26px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(var(--nav-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--nav-blur)) saturate(140%);
+  border: 1px solid var(--card-border);
+  border-radius: 36px;
+  transition: all var(--transition-smooth);
+}
+.gamenav:hover {
+  border-color: var(--card-border-hover);
+  box-shadow: 0 4px 40px rgba(0,0,0,0.30), var(--glow-shadow);
+}
+
+.gamenav__logo {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 1.18rem; font-weight: 800; letter-spacing: -0.4px;
+  color: var(--primary-accent); white-space: nowrap;
+  transition: color var(--transition-smooth);
+}
+.gamenav__logo svg { width: 30px; height: 30px; flex-shrink: 0; }
+
+.nav-signature {
+  font-size: 0.78rem; font-weight: 700;
+  color: var(--primary-accent);
+  background: var(--badge-bg);
+  border: 1px solid rgba(var(--primary-accent-rgb), 0.25);
+  border-radius: 16px;
+  padding: 5px 14px;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  margin-right: 8px;
+  box-shadow: 0 0 12px rgba(var(--primary-accent-rgb), 0.15);
+  transition: all var(--transition-smooth);
+}
+.nav-signature:hover {
+  color: #fff;
+  background: var(--primary-accent);
+  border-color: var(--primary-accent);
+  box-shadow: 0 0 20px rgba(var(--primary-accent-rgb), 0.35);
+  transform: translateY(-1px);
+}
+
+.gamenav__links {
+  display: flex; align-items: center; gap: 2px; list-style: none;
+}
+.gamenav__links a {
+  display: inline-flex; align-items: center;
+  padding: 7px 16px; border-radius: 22px;
+  font-size: 0.84rem; font-weight: 600;
+  color: var(--text-secondary); letter-spacing: 0.2px;
+  transition: all var(--transition-fast);
+}
+.gamenav__links a:hover,
+.gamenav__links a.active {
+  color: var(--primary-accent);
+  background: var(--badge-bg);
+}
+
+.gamenav__toggle { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 6px; z-index: 10; }
+.gamenav__toggle span { display: block; width: 22px; height: 2px; border-radius: 2px; background: var(--primary-accent); transition: transform var(--transition-fast), opacity var(--transition-fast); }
+
+.gamenav__reset {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1rem; cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.gamenav__reset:hover {
+  color: var(--primary-accent);
+  border-color: var(--card-border-hover);
+  background: var(--badge-bg);
+  transform: rotate(90deg);
+}
+
+/* ── Trea级 Footer ── */
+.gamefooter {
+  position: relative; z-index: 2;
+  border-top: 1px solid var(--card-border);
+  background: rgba(7, 10, 22, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 56px 0 24px;
+  margin-top: var(--section-gap);
+}
+.gamefooter::before {
+  content: ''; position: absolute; top: -1px; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--primary-accent), transparent);
+  opacity: 0.3;
+}
+.gamefooter__grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 42px;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+.gamefooter__col h4 {
+  font-size: 0.85rem; font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--primary-accent); margin-bottom: 16px;
+}
+.gamefooter__col p {
+  font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7; max-width: 300px;
+}
+.gamefooter__col ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.gamefooter__col ul a {
+  font-size: 0.83rem; color: var(--text-secondary);
+  transition: color var(--transition-fast), transform var(--transition-fast);
+  display: inline-block;
+}
+.gamefooter__col ul a:hover { color: var(--primary-accent); transform: translateX(3px); }
+
+.gamefooter__social { display: flex; gap: 12px; margin-top: 14px; }
+.gamefooter__social a {
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--card-border);
+  transition: all var(--transition-fast);
+}
+.gamefooter__social a:hover {
+  background: var(--badge-bg); border-color: var(--primary-accent);
+  transform: translateY(-2px);
+}
+.gamefooter__social svg { width: 16px; height: 16px; fill: var(--text-secondary); transition: fill var(--transition-fast); }
+.gamefooter__social a:hover svg { fill: var(--primary-accent); }
+
+.gamefooter__bottom {
+  max-width: var(--content-max-width); margin: 36px auto 0;
+  padding: 18px 28px 0; border-top: 1px solid rgba(255,255,255,0.03);
+  text-align: center; font-size: 0.77rem; color: var(--text-muted);
+}
+
+/* ── 基础卡片（玻璃拟态）── */
+.gamecard {
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  transition: all var(--transition-spring);
+}
+.gamecard:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--card-border-hover);
+  box-shadow: var(--glow-shadow), 0 8px 40px rgba(0,0,0,0.35);
+  transform: translateY(-4px);
+}
+
+/* ── 按钮系统 ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 11px 26px; border-radius: 26px;
+  font-size: 0.86rem; font-weight: 700; letter-spacing: 0.2px;
+  border: none; cursor: pointer;
+  transition: all var(--transition-fast); white-space: nowrap;
+}
+.btn--primary {
+  background: var(--button-gradient);
+  color: #fff;
+  box-shadow: 0 4px 18px rgba(var(--primary-accent-rgb), 0.24);
+}
+.btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(var(--primary-accent-rgb), 0.38);
+}
+.btn--outline {
+  background: transparent;
+  color: var(--primary-accent);
+  border: 1.5px solid var(--card-border);
+}
+.btn--outline:hover {
+  border-color: var(--primary-accent);
+  background: var(--badge-bg);
+  transform: translateY(-2px);
+}
+
+/* ── 徽章 ── */
+.badge {
+  display: inline-block;
+  padding: 3px 11px; border-radius: 18px;
+  font-size: 0.73rem; font-weight: 600; letter-spacing: 0.3px;
+}
+.badge--accent { background: var(--badge-bg); color: var(--primary-accent); }
+
+/* ── 动效 ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; } to { opacity: 1; }
+}
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 6px rgba(var(--primary-accent-rgb), 0.15); }
+  50%      { box-shadow: 0 0 22px rgba(var(--primary-accent-rgb), 0.40); }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+@keyframes gentleSwing {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(0.5deg); }
+  75%      { transform: rotate(-0.5deg); }
+}
+
+.animate-in {
+  animation: fadeInUp 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  opacity: 0;
+}
+
+
+/* ── 页面容器 ── */
+.page-wrapper {
+  position: relative; z-index: 1;
+  padding-top: calc(var(--nav-height) + 28px);
+  min-height: 100vh;
+}
+.page-header {
+  text-align: center; padding: 38px 24px 30px;
+}
+.page-header h1 {
+  font-size: clamp(1.7rem, 3.8vw, 2.6rem);
+  background: var(--accent-gradient);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px; letter-spacing: -0.6px;
+}
+.page-header p {
+  font-size: 0.95rem; color: var(--text-secondary); max-width: 580px; margin: 0 auto;
+}
+
+/* ── 返回顶部 ── */
+.back-to-top {
+  position: fixed; bottom: 28px; right: 28px; z-index: 9980;
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: var(--bg-card);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--primary-accent); font-size: 1.1rem;
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: all var(--transition-fast);
+}
+.back-to-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+.back-to-top:hover {
+  box-shadow: var(--glow-shadow); border-color: var(--primary-accent);
+}
+
+/* ── 响应式 ── */
+@media (max-width: 1024px) {
+  :root { --nav-height: 56px; --section-gap: 44px; }
+  .gamefooter__grid { grid-template-columns: 1fr 1fr; gap: 30px; }
+  .gamenav { width: calc(100% - 20px); padding: 0 14px; border-radius: 30px; top: 10px; }
+  .gamenav__links { gap: 0; }
+  .gamenav__links a { padding: 6px 8px; font-size: 0.74rem; }
+  .gamenav__logo { font-size: 1rem; }
+}
+
+@media (max-width: 768px) {
+  :root { --nav-height: 52px; --section-gap: 34px; --card-radius: 14px; }
+  .container { padding: 0 16px; }
+  .gamenav { width: calc(100% - 14px); padding: 0 14px; border-radius: 26px; top: 7px; overflow: visible; }
+  .nav-signature { display: none; }
+  .gamenav__links {
+    position: fixed; top: 0; right: -100%;
+    flex-direction: column;
+    width: 72vw; max-width: 300px; height: 100vh; overflow-y: auto;
+    background: var(--nav-bg);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    padding: 76px 24px 24px; gap: 4px;
+    transition: right 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+    border-left: 1px solid var(--card-border);
+  }
+  .gamenav__links.open { right: 0; }
+  .gamenav__links a { width: 100%; padding: 10px 15px; font-size: 0.82rem; }
+  .gamenav__links .gamenav__reset { margin: 8px auto 0; }
+  .gamenav__toggle { display: flex; }
+  .gamefooter__grid { grid-template-columns: 1fr; gap: 26px; }
+  .page-header { padding: 24px 16px 18px; }
+  .back-to-top { bottom: 18px; right: 18px; width: 36px; height: 36px; }
+}
+
+@media (max-width: 480px) {
+  .page-header h1 { font-size: 1.4rem; }
+  .btn { padding: 9px 18px; font-size: 0.82rem; }
+}
+
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  body::after { image-rendering: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
